@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caja Cafetería - Punto de Venta</title>
+  <style>
+    :root {
+      --bg-color: #f8f6f0;
+      --card-bg: #ffffff;
+      --primary: #4a2c2a;
+      --accent: #d97706;
+      --text: #292524;
+      --text-muted: #78716c;
+      --border: #e7e5e4;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text); padding: 16px; max-width: 1120px; margin: 0 auto; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h1 { color: var(--primary); font-size: 1.5rem; display: flex; align-items: center; gap: 8px; }
+
+    .rate-box { background: var(--card-bg); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+    .rate-box input { width: 95px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-weight: bold; text-align: right; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media(min-width: 860px) { .grid { grid-template-columns: 1.15fr 0.95fr; } }
+
+    .card { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+    .card h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; border-bottom: 2px solid var(--bg-color); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+    .category-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .btn-cat { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-color); color: var(--primary); font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.15s; }
+    .btn-cat:hover { border-color: var(--accent); }
+    .btn-cat.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .products { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+    @media(min-width: 520px) { .products { grid-template-columns: 1fr 1fr; } }
+
+    .btn-product { background: var(--bg-color); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.15s; text-align: left; }
+    .btn-product:hover { border-color: var(--accent); background: #fffbeb; }
+    .btn-product strong { display: block; color: var(--primary); font-size: 0.88rem; }
+    .btn-product .price { color: var(--text-muted); font-size: 0.8rem; font-weight: 600; }
+
+    .order-list { margin-bottom: 14px; max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; background: #fafaf9; }
+    .order-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; gap: 8px; }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-right { display: flex; align-items: center; gap: 10px; }
+
+    .btn-remove { background: #fee2e2; color: var(--danger); border: none; border-radius: 6px; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .btn-remove:hover { background: var(--danger); color: #fff; }
+
+    .totals { background: var(--bg-color); padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+    .total-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+    .total-row:last-child { margin-bottom: 0; }
+    .total-row.ves { color: var(--accent); font-size: 1.1rem; }
+
+    .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .btn-pay { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: white; cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: 0.15s; }
+    .btn-pay:hover { border-color: var(--primary); }
+    .btn-pay.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .ref-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+    .ref-box.visible { display: block; }
+    .ref-box label { display: block; font-size: 0.82rem; font-weight: 600; color: #92400e; margin-bottom: 6px; }
+    .ref-box input { width: 100%; padding: 8px 10px; border: 1px solid #f59e0b; border-radius: 6px; font-size: 1rem; font-weight: bold; letter-spacing: 3px; text-align: center; background: #ffffff; }
+
+    .btn-action { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--success); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.15s; }
+    .btn-action:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+    .stat-card span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
+    .stat-card strong { color: var(--primary); font-size: 0.9rem; }
+
+    .grand-total { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 16px; }
+    .grand-total span { font-size: 0.82rem; color: #047857; font-weight: 600; }
+    .grand-total div { font-size: 1.25rem; font-weight: bold; color: #065f46; }
+
+    .sales-log { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .sale-entry { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fafaf9; font-size: 0.88rem; }
+    .sale-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
+    .sale-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-ref { background: #e0f2fe; color: #075985; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .sale-time { color: var(--text-muted); font-size: 0.75rem; }
+    .sale-items { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 6px; }
+    .sale-amounts { display: flex; justify-content: space-between; font-weight: bold; color: var(--primary); }
+
+    .btn-clear { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>☕ Cafetería POS</h1>
+    <div class="rate-box">
+      <span>Tasa BCV (Bs/$):</span>
+      <input type="number" id="bcvRate" step="0.01" min="0" value="0.00" onchange="updateCalculations()">
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- SECCIÓN DE NUEVA VENTA -->
+    <section class="card">
+      <h2>Nueva Venta</h2>
+
+      <div class="category-tabs">
+        <button class="btn-cat active" id="tabBebidas" onclick="selectCategory('Bebidas')">🥤 Bebidas</button>
+        <button class="btn-cat" id="tabPostres" onclick="selectCategory('Postres')">🍰 Postres</button>
+      </div>
+
+      <div class="products" id="productsGrid"></div>
+
+      <h3 style="font-size: 0.9rem; margin: 15px 0 8px; color: var(--text-muted);">Detalle del Pedido</h3>
+      <div class="order-list" id="orderList">
+        <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 12px;">Selecciona productos</p>
+      </div>
+
+      <div class="totals">
+        <div class="total-row"><span>Total USD:</span><span id="totalUsd">$0.00</span></div>
+        <div class="total-row ves"><span>Total VES:</span><span id="totalVes">Bs 0.00</span></div>
+      </div>
+
+      <h3 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Método de Pago</h3>
+      <div class="payment-methods">
+        <button class="btn-pay" onclick="selectPayment('Punto', this)">Punto</button>
+        <button class="btn-pay" onclick="selectPayment('Pago Móvil', this)">Pago Móvil</button>
+        <button class="btn-pay" onclick="selectPayment('Bolívares', this)">Bolívares</button>
+        <button class="btn-pay" onclick="selectPayment('Divisa', this)">Divisa</button>
+      </div>
+
+      <div class="ref-box" id="refBox">
+        <label for="pagoMovilRef">Últimos 4 dígitos de la referencia (Pago Móvil)</label>
+        <input
+          type="text"
+          id="pagoMovilRef"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="Ej. 4829"
+          oninput="handleRefInput(this)"
+        />
+      </div>
+
+      <button class="btn-action" id="btnRegister" disabled onclick="registerSale()">Registrar Venta</button>
+    </section>
+
+    <!-- SECCIÓN DE RESUMEN Y REGISTRO DE VENTAS -->
+    <section class="card">
+      <h2>
+        <span>Resumen del Día</span>
+        <button class="btn-clear" onclick="resetDaySales()">Reiniciar día</button>
+      </h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Punto</span>
+          <strong id="statPunto">$0.00 / Bs 0.00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Pago Móvil</span>
+          <strong id="statPagoMovil">$0.00 / Bs 0.00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Bolívares</span>
+          <strong id="statBolivares">$0.00 / Bs 0.00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Divisa</span>
+          <strong id="statDivisa">$0.00 / Bs 0.00</strong>
+        </div>
+      </div>
+
+      <div class="grand-total">
+        <span>TOTAL GENERAL DEL DÍA</span>
+        <div id="grandTotalUsd">$0.00</div>
+        <div id="grandTotalVes" style="font-size: 1rem; font-weight: normal;">Bs 0.00</div>
+      </div>
+
+      <h3 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Ventas Registradas (<span id="salesCount">0</span>)</h3>
+      <div class="sales-log" id="salesLog">
+        <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas hoy.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cafeteria_pos_sales_v2';
+
+    const CATALOG = {
+      Bebidas: [
+        { name: 'Café P', price: 1.25 },
+        { name: 'Café M', price: 1.80 },
+        { name: 'Café G', price: 2.25 },
+        { name: 'Toddy Frío', price: 3.50 },
+        { name: 'Toddy Caliente', price: 2.50 },
+        { name: 'Té + Jugo', price: 3.50 },
+        { name: 'Gatorade', price: 2.50 },
+        { name: 'Leptón', price: 2.50 },
+        { name: 'Malta', price: 0.90 },
+        { name: 'Soda', price: 1.50 },
+        { name: 'Agua Gasificada', price: 1.90 },
+        { name: 'Agua Pequeña', price: 0.90 },
+        { name: 'Agua Mediana', price: 1.00 },
+        { name: 'Agua Litro', price: 2.00 },
+        { name: 'Jugo Juki-pak', price: 1.80 },
+        { name: 'Refresco de botella', price: 1.30 },
+        { name: 'Refresco de lata', price: 1.90 },
+        { name: 'Pepsi 1 Litro', price: 1.50 },
+        { name: 'Golden 1,5 Litro', price: 2.00 },
+        { name: 'Malta de lata', price: 1.57 }
+      ],
+      Postres: [
+        { name: 'Pastelitos', price: 1.30 },
+        { name: 'Polvorosas', price: 0.70 },
+        { name: 'Ración de Ponque', price: 1.10 },
+        { name: 'Brownie', price: 1.90 },
+        { name: 'Quesillo', price: 1.97 },
+        { name: 'Pingüino', price: 2.19 },
+        { name: 'Donas', price: 2.00 },
+        { name: 'Palmarita', price: 0.90 },
+        { name: 'Melhojas', price: 2.62 },
+        { name: 'Canolo', price: 2.62 }
+      ]
+    };
+
+    let bcvRate = 0;
+    let activeCategory = 'Bebidas';
+    let currentCart = [];
+    let selectedPayment = null;
+    let pagoMovilRef = '';
+    let salesHistory = [];
+
+    function formatBs(amount) {
+      return `Bs ${amount.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function selectCategory(category) {
+      activeCategory = category;
+      document.getElementById('tabBebidas').classList.toggle('active', category === 'Bebidas');
+      document.getElementById('tabPostres').classList.toggle('active', category === 'Postres');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const items = CATALOG[activeCategory] || [];
+      grid.innerHTML = items.map(prod => `
+        <button class="btn-product" onclick="addItem('${prod.name.replace(/'/g, "\\'")}', ${prod.price})">
+          <div>
+            <strong>${prod.name}</strong>
+            <span class="price">$${prod.price.toFixed(2)}</span>
+          </div>
+          <span style="font-size: 1.15rem; font-weight: bold; color: var(--accent);">+</span>
+        </button>
+      `).join('');
+    }
+
+    function loadSavedSales() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) salesHistory = JSON.parse(raw);
+      } catch (e) {
+        salesHistory = [];
+      }
+    }
+
+    function saveSales() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(salesHistory));
+      } catch (e) {}
+    }
+
+    async function fetchBcvRate() {
+      try {
+        const res = await fetch('https://dolarapi.com/v1/venezuela/dolares/oficial');
+        const data = await res.json();
+        if (data && data.promedio) {
+          bcvRate = Number(data.promedio);
+          document.getElementById('bcvRate').value = bcvRate.toFixed(2);
+          updateCalculations();
+        }
+      } catch (err) {
+        console.warn('No se pudo obtener la tasa BCV automáticamente. Ingresar manualmente.');
+      }
+    }
+
+    function addItem(name, price) {
+      currentCart.push({
+        id: Date.now() + Math.random(),
+        name,
+        price
+      });
+      renderCart();
+    }
+
+    function removeItem(itemId) {
+      currentCart = currentCart.filter(item => item.id !== itemId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('orderList');
+      if (currentCart.length === 0) {
+        listEl.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 12px;">Selecciona productos</p>';
+      } else {
+        listEl.innerHTML = currentCart.map(item => `
+          <div class="order-item">
+            <span>${item.name}</span>
+            <div class="order-item-right">
+              <span>$${item.price.toFixed(2)}</span>
+              <button class="btn-remove" title="Quitar producto" onclick="removeItem(${item.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateCalculations();
+    }
+
+    function selectPayment(method, btn) {
+      selectedPayment = method;
+      document.querySelectorAll('.btn-pay').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      const refBox = document.getElementById('refBox');
+      const refInput = document.getElementById('pagoMovilRef');
+
+      if (method === 'Pago Móvil') {
+        refBox.classList.add('visible');
+        refInput.focus();
+      } else {
+        refBox.classList.remove('visible');
+        pagoMovilRef = '';
+        refInput.value = '';
+      }
+
+      validateForm();
+    }
+
+    function handleRefInput(input) {
+      input.value = input.value.replace(/\D/g, '').slice(0, 4);
+      pagoMovilRef = input.value;
+      validateForm();
+    }
+
+    function updateCalculations() {
+      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
+      const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
+      const totalVes = totalUsd * bcvRate;
+
+      document.getElementById('totalUsd').innerText = `$${totalUsd.toFixed(2)}`;
+      document.getElementById('totalVes').innerText = formatBs(totalVes);
+
+      validateForm();
+      renderStats();
+      renderSalesLog();
+    }
+
+    function validateForm() {
+      const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
+      const hasValidPayment =
+        selectedPayment !== null &&
+        (selectedPayment !== 'Pago Móvil' || /^\d{4}$/.test(pagoMovilRef));
+
+      document.getElementById('btnRegister').disabled = !(totalUsd > 0 && hasValidPayment);
+    }
+
+    function registerSale() {
+      const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
+      if (totalUsd <= 0 || !selectedPayment) return;
+      if (selectedPayment === 'Pago Móvil' && !/^\d{4}$/.test(pagoMovilRef)) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+      const sale = {
+        id: Date.now(),
+        time: timeStr,
+        items: currentCart.map(i => i.name),
+        method: selectedPayment,
+        ref: selectedPayment === 'Pago Móvil' ? pagoMovilRef : null,
+        amountUsd: totalUsd
+      };
+
+      salesHistory.unshift(sale);
+      saveSales();
+
+      currentCart = [];
+      selectedPayment = null;
+      pagoMovilRef = '';
+      document.getElementById('pagoMovilRef').value = '';
+      document.getElementById('refBox').classList.remove('visible');
+      document.querySelectorAll('.btn-pay').forEach(b => b.classList.remove('selected'));
+
+      renderCart();
+      renderStats();
+      renderSalesLog();
+    }
+
+    function renderStats() {
+      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
+
+      const totalsByMethod = {
+        'Punto': 0,
+        'Pago Móvil': 0,
+        'Bolívares': 0,
+        'Divisa': 0
+      };
+
+      let grandTotalUsd = 0;
+      for (const sale of salesHistory) {
+        if (totalsByMethod[sale.method] !== undefined) {
+          totalsByMethod[sale.method] += sale.amountUsd;
+        }
+        grandTotalUsd += sale.amountUsd;
+      }
+
+      const mapIds = {
+        'Punto': 'statPunto',
+        'Pago Móvil': 'statPagoMovil',
+        'Bolívares': 'statBolivares',
+        'Divisa': 'statDivisa'
+      };
+
+      for (const [method, usd] of Object.entries(totalsByMethod)) {
+        const ves = usd * bcvRate;
+        document.getElementById(mapIds[method]).innerText = `$${usd.toFixed(2)} / ${formatBs(ves)}`;
+      }
+
+      document.getElementById('grandTotalUsd').innerText = `$${grandTotalUsd.toFixed(2)}`;
+      document.getElementById('grandTotalVes').innerText = formatBs(grandTotalUsd * bcvRate);
+    }
+
+    function summarizeItems(items) {
+      const counts = {};
+      for (const name of items) {
+        counts[name] = (counts[name] || 0) + 1;
+      }
+      return Object.entries(counts)
+        .map(([name, qty]) => (qty > 1 ? `${qty}x ${name}` : name))
+        .join(', ');
+    }
+
+    function renderSalesLog() {
+      const logEl = document.getElementById('salesLog');
+      document.getElementById('salesCount').innerText = salesHistory.length;
+
+      if (salesHistory.length === 0) {
+        logEl.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas hoy.</p>';
+        return;
+      }
+
+      logEl.innerHTML = salesHistory.map((sale, idx) => {
+        const ves = sale.amountUsd * bcvRate;
+        const saleNum = salesHistory.length - idx;
+        const refBadge = sale.ref ? `<span class="badge-ref">Ref: ${sale.ref}</span>` : '';
+    return `
+          <div class="sale-entry">
+            <div class="sale-top">
+              <div class="sale-badges">
+                <strong>Venta #${saleNum}</strong>
+                <span class="badge">${sale.method}</span>
+                ${refBadge}
+              </div>
+              <span class="sale-time">${sale.time}</span>
+            </div>
+            <div class="sale-items">${summarizeItems(sale.items)}</div>
+            <div class="sale-amounts">
+              <span>$${sale.amountUsd.toFixed(2)}</span>
+              <span>${formatBs(ves)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetDaySales() {
+      if (salesHistory.length === 0) return;
+      if (confirm('¿Seguro que deseas borrar todas las ventas registradas del día?')) {
+        salesHistory = [];
+        saveSales();
+        renderStats();
+        renderSalesLog();
+      }
+    }
+
+    loadSavedSales();
+    renderProducts();
+    renderStats();
+    renderSalesLog();
+    fetchBcvRate();
+  </script>
+</body>
+</html>
