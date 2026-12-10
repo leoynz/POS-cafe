@@ -156,7 +156,7 @@
 
       <!-- Campo para Bolívares en efectivo -->
       <div class="payment-detail-box" id="bolivaresBox">
-        <label for="bolivaresAmount">Monto en efectivo (Bolívares)</label>
+        <label for="bolivaresAmount">Monto en efectivo recibido (Bolívares)</label>
         <input
           type="text"
           id="bolivaresAmount"
@@ -170,7 +170,7 @@
 
       <!-- Campo para Divisa -->
       <div class="payment-detail-box" id="divisaBox">
-        <label for="divisaAmount">Monto en divisa (USD)</label>
+        <label for="divisaAmount">Monto recibido en divisa (USD)</label>
         <input
           type="text"
           id="divisaAmount"
@@ -412,7 +412,6 @@
     }
 
     function handleAmountInput(input, currency) {
-      // Permite dígitos y un solo punto o coma decimal, sin forzar decimales fijos
       let cleaned = input.value.replace(/[^0-9.,]/g, '');
       const sepMatch = cleaned.match(/[.,]/);
       if (sepMatch) {
@@ -448,8 +447,8 @@
           const changeBs = Math.max(0, paidBs - totalVes);
           bsHint.className = 'payment-hint ok';
           bsHint.innerText = changeBs > 0.005
-            ? `Monto válido. Vuelto: ${formatBs(changeBs)}`
-            : 'Monto exacto cubierto.';
+            ? `Se registrará como recibido: ${formatBs(paidBs)} (Vuelto: ${formatBs(changeBs)})`
+            : `Se registrará como recibido: ${formatBs(paidBs)}`;
         }
       }
 
@@ -468,8 +467,8 @@
           const diffUsd = paidUsd - totalUsd;
           usdHint.className = 'payment-hint ok';
           usdHint.innerText = diffUsd > 0.0001
-            ? `Monto válido ($${paidUsd}). Excedente/vuelto: $${diffUsd.toFixed(2)}`
-            : `Monto exacto cubierto ($${paidUsd}).`;
+            ? `Se registrará como recibido: $${paidUsd} (Excedente/vuelto: $${diffUsd.toFixed(2)})`
+            : `Se registrará como recibido: $${paidUsd}`;
         }
       }
     }
@@ -505,7 +504,7 @@
         return !Number.isNaN(paidUsd) && paidUsd >= totalUsd - 0.0001;
       }
 
-      return true; // Punto
+      return true;
     }
 
     function validateForm() {
@@ -516,21 +515,29 @@
 
     function registerSale() {
       bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
-      const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
-      const totalVes = totalUsd * bcvRate;
+      const orderTotalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
+      const orderTotalVes = orderTotalUsd * bcvRate;
 
-      if (!isPaymentValid(totalUsd, totalVes)) return;
+      if (!isPaymentValid(orderTotalUsd, orderTotalVes)) return;
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
 
+      // Por defecto, se usa el total del pedido (útil para Punto y Pago Móvil)
+      let recordedUsd = orderTotalUsd;
+      let recordedVes = orderTotalVes;
       let receivedNote = null;
+
       if (selectedPayment === 'Bolívares') {
         const paidBs = parseDecimalInput(bolivaresRaw);
+        recordedVes = paidBs;
+        recordedUsd = bcvRate > 0 ? paidBs / bcvRate : 0;
         receivedNote = `Recibido: ${formatBs(paidBs)}`;
       } else if (selectedPayment === 'Divisa') {
         const paidUsd = parseDecimalInput(divisaRaw);
-        receivedNote = `Divisa: $${paidUsd}`;
+        recordedUsd = paidUsd;
+        recordedVes = paidUsd * bcvRate;
+        receivedNote = `Recibido: $${paidUsd}`;
       }
 
       const sale = {
@@ -540,7 +547,8 @@
         method: selectedPayment,
         ref: selectedPayment === 'Pago Móvil' ? pagoMovilRef : null,
         receivedNote,
-        amountUsd: totalUsd
+        amountUsd: recordedUsd,
+        amountVes: recordedVes
       };
 
       salesHistory.unshift(sale);
@@ -556,22 +564,41 @@
       renderSalesLog();
     }
 
+    function getSaleAmounts(sale, rate) {
+      if (sale.method === 'Bolívares') {
+        const ves = typeof sale.amountVes === 'number' ? sale.amountVes : sale.amountUsd * rate;
+        const usd = rate > 0 ? ves / rate : 0;
+        return { usd, ves };
+      }
+      if (sale.method === 'Divisa') {
+        const usd = sale.amountUsd;
+        const ves = usd * rate;
+        return { usd, ves };
+      }
+      return { usd: sale.amountUsd, ves: sale.amountUsd * rate };
+    }
+
     function renderStats() {
       bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
 
       const totalsByMethod = {
-        'Punto': 0,
-        'Pago Móvil': 0,
-        'Bolívares': 0,
-        'Divisa': 0
+        'Punto': { usd: 0, ves: 0 },
+        'Pago Móvil': { usd: 0, ves: 0 },
+        'Bolívares': { usd: 0, ves: 0 },
+        'Divisa': { usd: 0, ves: 0 }
       };
 
       let grandTotalUsd = 0;
+      let grandTotalVes = 0;
+
       for (const sale of salesHistory) {
+        const { usd, ves } = getSaleAmounts(sale, bcvRate);
         if (totalsByMethod[sale.method] !== undefined) {
-          totalsByMethod[sale.method] += sale.amountUsd;
+          totalsByMethod[sale.method].usd += usd;
+          totalsByMethod[sale.method].ves += ves;
         }
-        grandTotalUsd += sale.amountUsd;
+        grandTotalUsd += usd;
+        grandTotalVes += ves;
       }
 
       const mapIds = {
@@ -581,13 +608,12 @@
         'Divisa': 'statDivisa'
       };
 
-      for (const [method, usd] of Object.entries(totalsByMethod)) {
-        const ves = usd * bcvRate;
-        document.getElementById(mapIds[method]).innerText = `$${usd.toFixed(2)} / ${formatBs(ves)}`;
+      for (const [method, vals] of Object.entries(totalsByMethod)) {
+        document.getElementById(mapIds[method]).innerText = `$${vals.usd.toFixed(2)} / ${formatBs(vals.ves)}`;
       }
 
       document.getElementById('grandTotalUsd').innerText = `$${grandTotalUsd.toFixed(2)}`;
-      document.getElementById('grandTotalVes').innerText = formatBs(grandTotalUsd * bcvRate);
+      document.getElementById('grandTotalVes').innerText = formatBs(grandTotalVes);
     }
 
     function summarizeItems(items) {
@@ -610,7 +636,7 @@
       }
 
       logEl.innerHTML = salesHistory.map((sale, idx) => {
-        const ves = sale.amountUsd * bcvRate;
+        const { usd, ves } = getSaleAmounts(sale, bcvRate);
         const saleNum = salesHistory.length - idx;
         const refBadge = sale.ref ? `<span class="badge-ref">Ref: ${sale.ref}</span>` : '';
         const noteBadge = sale.receivedNote ? `<span class="badge-ref">${sale.receivedNote}</span>` : '';
@@ -627,7 +653,7 @@
             </div>
             <div class="sale-items">${summarizeItems(sale.items)}</div>
             <div class="sale-amounts">
-              <span>$${sale.amountUsd.toFixed(2)}</span>
+              <span>$${usd.toFixed(2)}</span>
               <span>${formatBs(ves)}</span>
             </div>
           </div>
