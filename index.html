@@ -63,10 +63,15 @@
     .btn-pay:hover { border-color: var(--primary); }
     .btn-pay.selected { background: var(--primary); color: white; border-color: var(--primary); }
 
-    .ref-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
-    .ref-box.visible { display: block; }
-    .ref-box label { display: block; font-size: 0.82rem; font-weight: 600; color: #92400e; margin-bottom: 6px; }
-    .ref-box input { width: 100%; padding: 8px 10px; border: 1px solid #f59e0b; border-radius: 6px; font-size: 1rem; font-weight: bold; letter-spacing: 3px; text-align: center; background: #ffffff; }
+    .payment-detail-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+    .payment-detail-box.visible { display: block; }
+    .payment-detail-box label { display: block; font-size: 0.82rem; font-weight: 600; color: #92400e; margin-bottom: 6px; }
+    .payment-detail-box input { width: 100%; padding: 8px 10px; border: 1px solid #f59e0b; border-radius: 6px; font-size: 1rem; font-weight: bold; background: #ffffff; }
+    .payment-detail-box input.ref-input { letter-spacing: 3px; text-align: center; }
+    .payment-detail-box input.amount-input { text-align: right; }
+    .payment-hint { font-size: 0.78rem; margin-top: 6px; color: #78716c; }
+    .payment-hint.error { color: var(--danger); font-weight: 600; }
+    .payment-hint.ok { color: var(--success); font-weight: 600; }
 
     .btn-action { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--success); color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.15s; }
     .btn-action:hover:not(:disabled) { filter: brightness(0.95); }
@@ -135,16 +140,46 @@
         <button class="btn-pay" onclick="selectPayment('Divisa', this)">Divisa</button>
       </div>
 
-      <div class="ref-box" id="refBox">
+      <!-- Campo para Pago Móvil -->
+      <div class="payment-detail-box" id="refBox">
         <label for="pagoMovilRef">Últimos 4 dígitos de la referencia (Pago Móvil)</label>
         <input
           type="text"
           id="pagoMovilRef"
+          class="ref-input"
           inputmode="numeric"
           maxlength="4"
           placeholder="Ej. 4829"
           oninput="handleRefInput(this)"
         />
+      </div>
+
+      <!-- Campo para Bolívares en efectivo -->
+      <div class="payment-detail-box" id="bolivaresBox">
+        <label for="bolivaresAmount">Monto en efectivo (Bolívares)</label>
+        <input
+          type="text"
+          id="bolivaresAmount"
+          class="amount-input"
+          inputmode="decimal"
+          placeholder="Ej. 250 o 270.50"
+          oninput="handleAmountInput(this, 'ves')"
+        />
+        <div class="payment-hint" id="bolivaresHint">Ingresa un monto igual o mayor al total en Bs.</div>
+      </div>
+
+      <!-- Campo para Divisa -->
+      <div class="payment-detail-box" id="divisaBox">
+        <label for="divisaAmount">Monto en divisa (USD)</label>
+        <input
+          type="text"
+          id="divisaAmount"
+          class="amount-input"
+          inputmode="decimal"
+          placeholder="Ej. 5 o 5.25"
+          oninput="handleAmountInput(this, 'usd')"
+        />
+        <div class="payment-hint" id="divisaHint">Puedes colocar el monto exacto o un valor mayor (con o sin decimales).</div>
       </div>
 
       <button class="btn-action" id="btnRegister" disabled onclick="registerSale()">Registrar Venta</button>
@@ -197,14 +232,9 @@
         { name: 'Café P', price: 1.25 },
         { name: 'Café M', price: 1.80 },
         { name: 'Café G', price: 2.25 },
-        { name: 'moccacino', price: 3 },
-        { name: 'latte de vainilla', price: 3 },
-        { name: 'latte de canela', price: 3 },
         { name: 'Toddy Frío', price: 3.50 },
         { name: 'Toddy Caliente', price: 2.50 },
         { name: 'Té + Jugo', price: 3.50 },
-        { name: 'te caliente', price: 1.50 },
-        { name: 'speed', price: 1 },
         { name: 'Gatorade', price: 2.50 },
         { name: 'Leptón', price: 2.50 },
         { name: 'Malta', price: 0.90 },
@@ -239,10 +269,19 @@
     let currentCart = [];
     let selectedPayment = null;
     let pagoMovilRef = '';
+    let bolivaresRaw = '';
+    let divisaRaw = '';
     let salesHistory = [];
 
     function formatBs(amount) {
       return `Bs ${amount.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function parseDecimalInput(raw) {
+      if (!raw) return NaN;
+      const normalized = raw.replace(',', '.').trim();
+      if (!/^\d+(\.\d+)?$/.test(normalized)) return NaN;
+      return parseFloat(normalized);
     }
 
     function selectCategory(category) {
@@ -266,15 +305,14 @@
       `).join('');
     }
 
-function loadSavedSales() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const saved = raw ? JSON.parse(raw) : [];
-    salesHistory = Array.isArray(saved) ? saved : [];
-  } catch (e) {
-    salesHistory = [];
-  }
-}
+    function loadSavedSales() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) salesHistory = JSON.parse(raw);
+      } catch (e) {
+        salesHistory = [];
+      }
+    }
 
     function saveSales() {
       try {
@@ -328,21 +366,40 @@ function loadSavedSales() {
       updateCalculations();
     }
 
+    function resetPaymentInputs() {
+      pagoMovilRef = '';
+      bolivaresRaw = '';
+      divisaRaw = '';
+      document.getElementById('pagoMovilRef').value = '';
+      document.getElementById('bolivaresAmount').value = '';
+      document.getElementById('divisaAmount').value = '';
+      document.getElementById('refBox').classList.remove('visible');
+      document.getElementById('bolivaresBox').classList.remove('visible');
+      document.getElementById('divisaBox').classList.remove('visible');
+    }
+
     function selectPayment(method, btn) {
       selectedPayment = method;
       document.querySelectorAll('.btn-pay').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
 
-      const refBox = document.getElementById('refBox');
-      const refInput = document.getElementById('pagoMovilRef');
+      resetPaymentInputs();
 
       if (method === 'Pago Móvil') {
+        const refBox = document.getElementById('refBox');
+        const refInput = document.getElementById('pagoMovilRef');
         refBox.classList.add('visible');
         refInput.focus();
-      } else {
-        refBox.classList.remove('visible');
-        pagoMovilRef = '';
-        refInput.value = '';
+      } else if (method === 'Bolívares') {
+        const bsBox = document.getElementById('bolivaresBox');
+        const bsInput = document.getElementById('bolivaresAmount');
+        bsBox.classList.add('visible');
+        bsInput.focus();
+      } else if (method === 'Divisa') {
+        const usdBox = document.getElementById('divisaBox');
+        const usdInput = document.getElementById('divisaAmount');
+        usdBox.classList.add('visible');
+        usdInput.focus();
       }
 
       validateForm();
@@ -354,6 +411,69 @@ function loadSavedSales() {
       validateForm();
     }
 
+    function handleAmountInput(input, currency) {
+      // Permite dígitos y un solo punto o coma decimal, sin forzar decimales fijos
+      let cleaned = input.value.replace(/[^0-9.,]/g, '');
+      const sepMatch = cleaned.match(/[.,]/);
+      if (sepMatch) {
+        const sepIndex = sepMatch.index;
+        cleaned = cleaned.slice(0, sepIndex + 1) + cleaned.slice(sepIndex + 1).replace(/[.,]/g, '');
+      }
+      input.value = cleaned;
+
+      if (currency === 'ves') {
+        bolivaresRaw = cleaned;
+      } else {
+        divisaRaw = cleaned;
+      }
+      validateForm();
+    }
+
+    function updatePaymentHints(totalUsd, totalVes) {
+      const bsHint = document.getElementById('bolivaresHint');
+      const usdHint = document.getElementById('divisaHint');
+
+      if (selectedPayment === 'Bolívares') {
+        const paidBs = parseDecimalInput(bolivaresRaw);
+        if (totalUsd <= 0) {
+          bsHint.className = 'payment-hint';
+          bsHint.innerText = 'Agrega productos al pedido primero.';
+        } else if (Number.isNaN(paidBs)) {
+          bsHint.className = 'payment-hint';
+          bsHint.innerText = `Mínimo requerido: ${formatBs(totalVes)}`;
+        } else if (paidBs < totalVes - 0.005) {
+          bsHint.className = 'payment-hint error';
+          bsHint.innerText = `El monto es menor al precio de la compra (mínimo ${formatBs(totalVes)}).`;
+        } else {
+          const changeBs = Math.max(0, paidBs - totalVes);
+          bsHint.className = 'payment-hint ok';
+          bsHint.innerText = changeBs > 0.005
+            ? `Monto válido. Vuelto: ${formatBs(changeBs)}`
+            : 'Monto exacto cubierto.';
+        }
+      }
+
+      if (selectedPayment === 'Divisa') {
+        const paidUsd = parseDecimalInput(divisaRaw);
+        if (totalUsd <= 0) {
+          usdHint.className = 'payment-hint';
+          usdHint.innerText = 'Agrega productos al pedido primero.';
+        } else if (Number.isNaN(paidUsd)) {
+          usdHint.className = 'payment-hint';
+          usdHint.innerText = `Mínimo requerido: $${totalUsd.toFixed(2)} (puedes ingresar sin decimales si es mayor, ej. ${Math.ceil(totalUsd)}).`;
+        } else if (paidUsd < totalUsd - 0.0001) {
+          usdHint.className = 'payment-hint error';
+          usdHint.innerText = `El monto en divisa no puede ser menor a $${totalUsd.toFixed(2)}.`;
+        } else {
+          const diffUsd = paidUsd - totalUsd;
+          usdHint.className = 'payment-hint ok';
+          usdHint.innerText = diffUsd > 0.0001
+            ? `Monto válido ($${paidUsd}). Excedente/vuelto: $${diffUsd.toFixed(2)}`
+            : `Monto exacto cubierto ($${paidUsd}).`;
+        }
+      }
+    }
+
     function updateCalculations() {
       bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
       const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
@@ -362,27 +482,56 @@ function loadSavedSales() {
       document.getElementById('totalUsd').innerText = `$${totalUsd.toFixed(2)}`;
       document.getElementById('totalVes').innerText = formatBs(totalVes);
 
+      updatePaymentHints(totalUsd, totalVes);
       validateForm();
       renderStats();
       renderSalesLog();
     }
 
+    function isPaymentValid(totalUsd, totalVes) {
+      if (selectedPayment === null || totalUsd <= 0) return false;
+
+      if (selectedPayment === 'Pago Móvil') {
+        return /^\d{4}$/.test(pagoMovilRef);
+      }
+
+      if (selectedPayment === 'Bolívares') {
+        const paidBs = parseDecimalInput(bolivaresRaw);
+        return !Number.isNaN(paidBs) && paidBs >= totalVes - 0.005;
+      }
+
+      if (selectedPayment === 'Divisa') {
+        const paidUsd = parseDecimalInput(divisaRaw);
+        return !Number.isNaN(paidUsd) && paidUsd >= totalUsd - 0.0001;
+      }
+
+      return true; // Punto
+    }
+
     function validateForm() {
       const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
-      const hasValidPayment =
-        selectedPayment !== null &&
-        (selectedPayment !== 'Pago Móvil' || /^\d{4}$/.test(pagoMovilRef));
-
-      document.getElementById('btnRegister').disabled = !(totalUsd > 0 && hasValidPayment);
+      const totalVes = totalUsd * bcvRate;
+      document.getElementById('btnRegister').disabled = !isPaymentValid(totalUsd, totalVes);
     }
 
     function registerSale() {
+      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
       const totalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
-      if (totalUsd <= 0 || !selectedPayment) return;
-      if (selectedPayment === 'Pago Móvil' && !/^\d{4}$/.test(pagoMovilRef)) return;
+      const totalVes = totalUsd * bcvRate;
+
+      if (!isPaymentValid(totalUsd, totalVes)) return;
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+      let receivedNote = null;
+      if (selectedPayment === 'Bolívares') {
+        const paidBs = parseDecimalInput(bolivaresRaw);
+        receivedNote = `Recibido: ${formatBs(paidBs)}`;
+      } else if (selectedPayment === 'Divisa') {
+        const paidUsd = parseDecimalInput(divisaRaw);
+        receivedNote = `Divisa: $${paidUsd}`;
+      }
 
       const sale = {
         id: Date.now(),
@@ -390,6 +539,7 @@ function loadSavedSales() {
         items: currentCart.map(i => i.name),
         method: selectedPayment,
         ref: selectedPayment === 'Pago Móvil' ? pagoMovilRef : null,
+        receivedNote,
         amountUsd: totalUsd
       };
 
@@ -398,9 +548,7 @@ function loadSavedSales() {
 
       currentCart = [];
       selectedPayment = null;
-      pagoMovilRef = '';
-      document.getElementById('pagoMovilRef').value = '';
-      document.getElementById('refBox').classList.remove('visible');
+      resetPaymentInputs();
       document.querySelectorAll('.btn-pay').forEach(b => b.classList.remove('selected'));
 
       renderCart();
@@ -465,13 +613,15 @@ function loadSavedSales() {
         const ves = sale.amountUsd * bcvRate;
         const saleNum = salesHistory.length - idx;
         const refBadge = sale.ref ? `<span class="badge-ref">Ref: ${sale.ref}</span>` : '';
-    return `
+        const noteBadge = sale.receivedNote ? `<span class="badge-ref">${sale.receivedNote}</span>` : '';
+        return `
           <div class="sale-entry">
             <div class="sale-top">
               <div class="sale-badges">
                 <strong>Venta #${saleNum}</strong>
                 <span class="badge">${sale.method}</span>
                 ${refBadge}
+                ${noteBadge}
               </div>
               <span class="sale-time">${sale.time}</span>
             </div>
