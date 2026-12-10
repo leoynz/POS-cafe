@@ -266,14 +266,15 @@
       `).join('');
     }
 
-    function loadSavedSales() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) salesHistory = JSON.parse(raw);
-      } catch (e) {
-        salesHistory = [];
-      }
-    }
+function loadSavedSales() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : [];
+    salesHistory = Array.isArray(saved) ? saved : [];
+  } catch (e) {
+    salesHistory = [];
+  }
+}
 
     function saveSales() {
       try {
