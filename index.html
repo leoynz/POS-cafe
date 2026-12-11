@@ -274,10 +274,10 @@
           id="divisaAmount"
           class="amount-input"
           inputmode="decimal"
-          placeholder="Ej. 5 o 5.25"
+          placeholder="Ej. 5, 10"
           oninput="handleAmountInput(this, 'usd')"
         />
-        <div class="payment-hint" id="divisaHint">Puedes colocar el monto exacto o un valor mayor (con o sin decimales).</div>
+        <div class="payment-hint" id="divisaHint">solo se aceptan pagos igual o mayores a la venta.</div>
       </div>
 
       <button class="btn-action" id="btnRegister" disabled onclick="registerSale()">Registrar Venta</button>
