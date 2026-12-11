@@ -333,6 +333,9 @@
         <h2>
           <span>Cuadre de Caja (Turno 1 + Turno 2)</span>
           <button class="btn-clear" onclick="fetchAllShiftsSales()">Actualizar cuadre</button>
+
+<button class="btn-clear" onclick="generateCloseoutPdf()">Descargar PDF</button>
+
         </h2>
 
         <div class="closeout-breakdown">
@@ -1179,6 +1182,165 @@
     renderCloseout();
     loadSavedRate();
     openShiftModal();
+
+async function loadJsPdfLib() {
+  if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('No se pudo cargar jsPDF'));
+    document.head.appendChild(script);
+  });
+  return window.jspdf.jsPDF;
+}
+
+function summarizeShiftForPdf(list, rate) {
+  const agg = aggregateSales(list, rate);
+  return {
+    count: list.length,
+    ...agg
+  };
+}
+
+async function generateCloseoutPdf() {
+  try {
+    const jsPDF = await loadJsPdfLib();
+    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+    const rate = parseFloat(document.getElementById('bcvRate').value) || 0;
+    const dateStr = getTodayDateStr();
+    const nowTime = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+    const t1Sales = allShiftsSales.filter(s => s.shift === 'Turno 1');
+    const t2Sales = allShiftsSales.filter(s => s.shift === 'Turno 2');
+
+    const s1 = summarizeShiftForPdf(t1Sales, rate);
+    const s2 = summarizeShiftForPdf(t2Sales, rate);
+    const total = summarizeShiftForPdf(allShiftsSales, rate);
+
+    let y = 45;
+    const marginX = 40;
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    function checkPageBreak(needed = 24) {
+      if (y + needed > pageHeight - 40) {
+        doc.addPage();
+        y = 45;
+      }
+    }
+
+    // Título y metadatos
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('CUADRE DE CAJA - CAFETERÍA POS', marginX, y);
+    y += 20;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.text(`Fecha: ${dateStr}   |   Hora emisión: ${nowTime}   |   Tasa BCV: ${formatBs(rate)}`, marginX, y);
+    y += 22;
+
+    // Resumen por turno
+    const methods = ['Punto', 'Pago Móvil', 'Bolívares', 'Divisa'];
+
+    for (const [label, data] of [['TURNO 1', s1], ['TURNO 2', s2]]) {
+      checkPageBreak(115);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(`${label} (${data.count} ventas)`, marginX, y);
+      y += 15;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      for (const m of methods) {
+        const v = data.totalsByMethod[m];
+        doc.text(`• ${m}: $${v.usd.toFixed(2)}  /  ${formatBs(v.ves)}`, marginX + 10, y);
+        y += 14;
+      }
+      doc.text(`• Sobrantes ${label}: $${data.totalSurplusUsd.toFixed(2)}  /  ${formatBs(data.totalSurplusVes)}`, marginX + 10, y);
+      y += 14;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`• Total ${label}: $${data.grandTotalUsd.toFixed(2)}  /  ${formatBs(data.grandTotalVes)}`, marginX + 10, y);
+      y += 20;
+    }
+
+    // Cuadre combinado y sumandos
+    checkPageBreak(135);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.text('CUADRE COMBINADO (TURNO 1 + TURNO 2)', marginX, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    for (const m of methods) {
+      const v1 = s1.totalsByMethod[m];
+      const v2 = s2.totalsByMethod[m];
+      const vt = total.totalsByMethod[m];
+      doc.text(
+        `• ${m}: $${v1.usd.toFixed(2)} + $${v2.usd.toFixed(2)} = $${vt.usd.toFixed(2)}  |  ${formatBs(vt.ves)}`,
+        marginX + 10,
+        y
+      );
+      y += 14;
+    }
+
+    doc.text(
+      `• Sobrantes sumados: $${s1.totalSurplusUsd.toFixed(2)} + $${s2.totalSurplusUsd.toFixed(2)} = $${total.totalSurplusUsd.toFixed(2)}  |  ${formatBs(total.totalSurplusVes)}`,
+      marginX + 10,
+      y
+    );
+    y += 15;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.text(
+      `TOTAL GENERAL CAJA: $${total.grandTotalUsd.toFixed(2)}  /  ${formatBs(total.grandTotalVes)}`,
+      marginX + 10,
+      y
+    );
+    y += 24;
+
+    // Detalle de ventas (sumandos)
+    checkPageBreak(30);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(`DETALLE DE VENTAS DEL DÍA (${allShiftsSales.length})`, marginX, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    const orderedAsc = [...allShiftsSales].reverse();
+    orderedAsc.forEach((sale, idx) => {
+      const { usd, ves, surplusUsd, surplusVes } = getSaleAmounts(sale, rate);
+      const itemsText = summarizeItems(sale.items);
+      const extra = [
+        sale.ref ? `Ref:${sale.ref}` : null,
+        sale.receivedNote || null,
+        sale.method === 'Bolívares' && surplusVes > 0.005 ? `Sobr:${formatBs(surplusVes)}` : null,
+        sale.method === 'Divisa' && surplusUsd > 0.0001 ? `Sobr:$${surplusUsd.toFixed(2)}` : null
+      ].filter(Boolean).join(' | ');
+
+      const line1 = `#${idx + 1} [${sale.shift || '-'}] ${sale.time || ''} - ${sale.method}: $${usd.toFixed(2)} / ${formatBs(ves)}${extra ? ` (${extra})` : ''}`;
+      const line2 = `   Productos: ${itemsText}`;
+
+      checkPageBreak(28);
+      doc.text(line1, marginX, y);
+      y += 12;
+      checkPageBreak(16);
+      doc.text(line2, marginX, y);
+      y += 15;
+    });
+
+    doc.save(`cuadre-caja-${dateStr}.pdf`);
+  } catch (err) {
+    console.error(err);
+    alert('No se pudo generar el PDF en este momento. Verifica tu conexión o intenta de nuevo.');
+  }
+}
+
+
   </script>
 </body>
 </html>
