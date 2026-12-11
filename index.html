@@ -20,8 +20,67 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg-color); color: var(--text); padding: 16px; max-width: 1120px; margin: 0 auto; }
 
+    /* Pantalla de acceso por código de turno */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(41, 37, 36, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .login-card h2 { color: var(--primary); font-size: 1.25rem; margin-bottom: 6px; }
+    .login-card p { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .login-card label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .login-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .login-error { color: var(--danger); font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; min-height: 18px; }
+
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-    h1 { color: var(--primary); font-size: 1.5rem; display: flex; align-items: center; gap: 8px; }
+    h1 { color: var(--primary); font-size: 1.5rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .shift-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn-switch-shift {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-switch-shift:hover { border-color: var(--accent); }
 
     .rate-box { background: var(--card-bg); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
     .rate-box input { width: 95px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-weight: bold; text-align: right; }
@@ -29,8 +88,10 @@
     .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
     @media(min-width: 860px) { .grid { grid-template-columns: 1.15fr 0.95fr; } }
 
+    .right-column { display: flex; flex-direction: column; gap: 20px; }
+
     .card { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
-    .card h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; border-bottom: 2px solid var(--bg-color); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; border-bottom: 2px solid var(--bg-color); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .category-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .btn-cat { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-color); color: var(--primary); font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.15s; }
@@ -77,36 +138,73 @@
     .btn-action:hover:not(:disabled) { filter: brightness(0.95); }
     .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat-card { background: var(--bg-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
     .stat-card span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
     .stat-card strong { color: var(--primary); font-size: 0.9rem; }
+
+    .surplus-box { background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 8px; text-align: center; margin-bottom: 12px; }
+    .surplus-box span { display: block; font-size: 0.78rem; color: #92400e; font-weight: 700; margin-bottom: 2px; }
+    .surplus-box strong { color: #b45309; font-size: 0.98rem; }
 
     .grand-total { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 16px; }
     .grand-total span { font-size: 0.82rem; color: #047857; font-weight: 600; }
     .grand-total div { font-size: 1.25rem; font-weight: bold; color: #065f46; }
 
-    .sales-log { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .sales-log { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .sale-entry { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fafaf9; font-size: 0.88rem; }
     .sale-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
     .sale-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-shift { background: #ede9fe; color: #5b21b6; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-ref { background: #e0f2fe; color: #075985; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-surplus { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .sale-time { color: var(--text-muted); font-size: 0.75rem; }
     .sale-items { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 6px; }
     .sale-amounts { display: flex; justify-content: space-between; font-weight: bold; color: var(--primary); }
 
     .btn-clear { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
     .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+    .sync-status { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; }
+
+    /* Cuadre de caja combinado (Turno 1 + Turno 2) */
+    .closeout-card { border-top: 4px solid var(--primary); }
+    .closeout-breakdown { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .closeout-grand { background: #eef2ff; border: 1px solid #c7d2fe; padding: 12px; border-radius: 8px; text-align: center; }
+    .closeout-grand span { font-size: 0.82rem; color: #3730a3; font-weight: 700; }
+    .closeout-grand div { font-size: 1.25rem; font-weight: bold; color: #1e1b4b; }
   </style>
 </head>
 <body>
 
+  <!-- MODAL DE ACCESO POR CÓDIGO DE TURNO -->
+  <div class="login-overlay" id="shiftModal">
+    <div class="login-card">
+      <h2>Acceso a Caja</h2>
+      <p>Ingresa el código de tu turno para cargar y registrar ventas en la nube.</p>
+      <label for="shiftCodeInput">Código de Caja / Turno</label>
+      <input
+        type="password"
+        id="shiftCodeInput"
+        placeholder="Ej. 1111 o 2222"
+        onkeydown="if(event.key==='Enter') unlockShift()"
+      />
+      <div class="login-error" id="shiftError"></div>
+      <button class="btn-action" onclick="unlockShift()">Entrar al Turno</button>
+    </div>
+  </div>
+
   <header>
-    <h1>☕ Cafetería POS</h1>
-    <div class="rate-box">
-      <span>Tasa BCV (Bs/$):</span>
-      <input type="number" id="bcvRate" step="0.01" min="0" value="0.00" onchange="updateCalculations()">
+    <h1>
+      <span>☕ Cafetería POS</span>
+      <span class="shift-pill" id="activeShiftBadge">Sin turno</span>
+    </h1>
+    <div class="header-controls">
+      <button class="btn-switch-shift" onclick="openShiftModal()">Cambiar turno</button>
+      <div class="rate-box">
+        <span>Tasa BCV (Bs/$):</span>
+        <input type="number" id="bcvRate" step="0.01" min="0" value="0.00" onchange="updateCalculations()">
+      </div>
     </div>
   </header>
 
@@ -185,47 +283,106 @@
       <button class="btn-action" id="btnRegister" disabled onclick="registerSale()">Registrar Venta</button>
     </section>
 
-    <!-- SECCIÓN DE RESUMEN Y REGISTRO DE VENTAS -->
-    <section class="card">
-      <h2>
-        <span>Resumen del Día</span>
-        <button class="btn-clear" onclick="resetDaySales()">Reiniciar día</button>
-      </h2>
+    <!-- COLUMNA DERECHA: RESUMEN DEL TURNO + CUADRE DE CAJA FINAL -->
+    <div class="right-column">
+      <section class="card">
+        <h2>
+          <span>Resumen del Turno</span>
+          <button class="btn-clear" onclick="resetDaySales()">Reiniciar turno</button>
+        </h2>
+        <div class="sync-status" id="syncStatus">Selecciona un turno para sincronizar con Supabase.</div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span>Punto</span>
-          <strong id="statPunto">$0.00 / Bs 0.00</strong>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Punto</span>
+            <strong id="statPunto">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Pago Móvil</span>
+            <strong id="statPagoMovil">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Bolívares</span>
+            <strong id="statBolivares">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Divisa</span>
+            <strong id="statDivisa">$0.00 / Bs 0.00</strong>
+          </div>
         </div>
-        <div class="stat-card">
-          <span>Pago Móvil</span>
-          <strong id="statPagoMovil">$0.00 / Bs 0.00</strong>
-        </div>
-        <div class="stat-card">
-          <span>Bolívares</span>
-          <strong id="statBolivares">$0.00 / Bs 0.00</strong>
-        </div>
-        <div class="stat-card">
-          <span>Divisa</span>
-          <strong id="statDivisa">$0.00 / Bs 0.00</strong>
-        </div>
-      </div>
 
-      <div class="grand-total">
-        <span>TOTAL GENERAL DEL DÍA</span>
-        <div id="grandTotalUsd">$0.00</div>
-        <div id="grandTotalVes" style="font-size: 1rem; font-weight: normal;">Bs 0.00</div>
-      </div>
+        <div class="surplus-box">
+          <span>SOBRANTES DEL TURNO (Recibido − Compra)</span>
+          <strong id="statSobrantes">$0.00 / Bs 0.00</strong>
+        </div>
 
-      <h3 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Ventas Registradas (<span id="salesCount">0</span>)</h3>
-      <div class="sales-log" id="salesLog">
-        <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas hoy.</p>
-      </div>
-    </section>
+        <div class="grand-total">
+          <span>TOTAL GENERAL DEL TURNO</span>
+          <div id="grandTotalUsd">$0.00</div>
+          <div id="grandTotalVes" style="font-size: 1rem; font-weight: normal;">Bs 0.00</div>
+        </div>
+
+        <h3 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Ventas Registradas (<span id="salesCount">0</span>)</h3>
+        <div class="sales-log" id="salesLog">
+          <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas en este turno.</p>
+        </div>
+      </section>
+
+      <!-- CUADRE DE CAJA: SUMA DE TURNO 1 + TURNO 2 -->
+      <section class="card closeout-card">
+        <h2>
+          <span>Cuadre de Caja (Turno 1 + Turno 2)</span>
+          <button class="btn-clear" onclick="fetchAllShiftsSales()">Actualizar cuadre</button>
+        </h2>
+
+        <div class="closeout-breakdown">
+          <span id="closeoutCountT1">Turno 1: 0 ventas</span>
+          <span id="closeoutCountT2">Turno 2: 0 ventas</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Punto (Ambos turnos)</span>
+            <strong id="closeoutPunto">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Pago Móvil (Ambos turnos)</span>
+            <strong id="closeoutPagoMovil">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Bolívares (Ambos turnos)</span>
+            <strong id="closeoutBolivares">$0.00 / Bs 0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Divisa (Ambos turnos)</span>
+            <strong id="closeoutDivisa">$0.00 / Bs 0.00</strong>
+          </div>
+        </div>
+
+        <div class="surplus-box">
+          <span>SOBRANTES TOTALES (Turno 1 + Turno 2)</span>
+          <strong id="closeoutSobrantes">$0.00 / Bs 0.00</strong>
+        </div>
+
+        <div class="closeout-grand">
+          <span>TOTAL GENERAL DE CAJA (AMBOS TURNOS)</span>
+          <div id="closeoutGrandUsd">$0.00</div>
+          <div id="closeoutGrandVes" style="font-size: 1rem; font-weight: normal;">Bs 0.00</div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
-    const STORAGE_KEY = 'cafeteria_pos_sales_v2';
+    // CONFIGURA AQUÍ TU PROYECTO DE SUPABASE Y CÓDIGOS DE TURNO
+    const SUPABASE_URL = 'https://jggicmxyihbrhzihummh.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_rreU_R0AOrLkXN_nM4jr2A_mK0YrAdI';
+    const TABLE_NAME = 'pos_sales';
+
+    const SHIFT_CODES = {
+      '1111': 'Turno 1',
+      '2222': 'Turno 2'
+    };
 
     const CATALOG = {
       Bebidas: [
@@ -264,6 +421,7 @@
       ]
     };
 
+    let activeShift = null;
     let bcvRate = 0;
     let activeCategory = 'Bebidas';
     let currentCart = [];
@@ -272,6 +430,206 @@
     let bolivaresRaw = '';
     let divisaRaw = '';
     let salesHistory = [];
+    let allShiftsSales = [];
+
+    function getTodayDateStr() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getLocalCacheKey(shiftName) {
+      return `cafeteria_pos_cache_${shiftName || 'none'}_${getTodayDateStr()}`;
+    }
+
+    function saveLocalCache(shiftName, list) {
+      if (!shiftName) return;
+      try {
+        localStorage.setItem(getLocalCacheKey(shiftName), JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function loadLocalCache(shiftName) {
+      if (!shiftName) return [];
+      try {
+        const raw = localStorage.getItem(getLocalCacheKey(shiftName));
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function mapRowToSale(r) {
+      return {
+        id: Number(r.id),
+        shift: r.shift,
+        time: r.time,
+        items: Array.isArray(r.items) ? r.items : [],
+        method: r.method,
+        ref: r.ref,
+        receivedNote: r.received_note,
+        orderUsd: Number(r.order_usd || 0),
+        orderVes: Number(r.order_ves || 0),
+        amountUsd: Number(r.amount_usd || 0),
+        amountVes: Number(r.amount_ves || 0),
+        surplusUsd: Number(r.surplus_usd || 0),
+        surplusVes: Number(r.surplus_ves || 0)
+      };
+    }
+
+  function isSupabaseConfigured() {
+      return !SUPABASE_URL.includes('TU-PROYECTO') && !SUPABASE_KEY.includes('TU-CLAVE');
+    }
+
+    function rebuildAllShiftsFromCache() {
+      const t1 = loadLocalCache('Turno 1');
+      const t2 = loadLocalCache('Turno 2');
+      allShiftsSales = [...t1, ...t2];
+    }
+
+    async function fetchSalesFromSupabase() {
+      if (!activeShift) return;
+      salesHistory = loadLocalCache(activeShift);
+      rebuildAllShiftsFromCache();
+      renderStats();
+      renderSalesLog();
+      renderCloseout();
+
+      if (!isSupabaseConfigured()) {
+        document.getElementById('syncStatus').innerText = 'Modo local/caché: configura SUPABASE_URL y SUPABASE_KEY en el código.';
+        return;
+      }
+
+      document.getElementById('syncStatus').innerText = `Sincronizando ${activeShift} con Supabase...`;
+
+      try {
+        const today = getTodayDateStr();
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?shift=eq.${encodeURIComponent(activeShift)}&sale_date=eq.${encodeURIComponent(today)}&order=id.desc`;
+        const res = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        salesHistory = rows.map(mapRowToSale);
+        saveLocalCache(activeShift, salesHistory);
+        document.getElementById('syncStatus').innerText = `Conectado a Supabase (${activeShift} · ${today}).`;
+        renderStats();
+        renderSalesLog();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('syncStatus').innerText = 'Sin conexión con Supabase; mostrando respaldo local del dispositivo.';
+      }
+
+      await fetchAllShiftsSales();
+    }
+
+    async function fetchAllShiftsSales() {
+      rebuildAllShiftsFromCache();
+      renderCloseout();
+
+      if (!isSupabaseConfigured()) return;
+
+      try {
+        const today = getTodayDateStr();
+        const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?sale_date=eq.${encodeURIComponent(today)}&order=id.desc`;
+        const res = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        allShiftsSales = rows.map(mapRowToSale);
+
+        // Actualiza cachés por turno si hay datos del día
+        const byT1 = allShiftsSales.filter(s => s.shift === 'Turno 1');
+        const byT2 = allShiftsSales.filter(s => s.shift === 'Turno 2');
+        if (byT1.length > 0) saveLocalCache('Turno 1', byT1);
+        if (byT2.length > 0) saveLocalCache('Turno 2', byT2);
+
+        renderCloseout();
+      } catch (err) {
+        console.error('Error al cargar cuadre de ambos turnos:', err);
+      }
+    }
+
+    async function insertSaleToSupabase(sale) {
+      if (!isSupabaseConfigured()) return;
+      const payload = {
+        id: sale.id,
+        shift: sale.shift,
+        sale_date: getTodayDateStr(),
+        time: sale.time,
+        items: sale.items,
+        method: sale.method,
+        ref: sale.ref,
+        received_note: sale.receivedNote,
+        order_usd: sale.orderUsd,
+        order_ves: sale.orderVes,
+        amount_usd: sale.amountUsd,
+        amount_ves: sale.amountVes,
+        surplus_usd: sale.surplusUsd,
+        surplus_ves: sale.surplusVes
+      };
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        throw new Error(`Error al guardar en Supabase: HTTP ${res.status}`);
+      }
+    }
+
+    async function deleteShiftSalesInSupabase() {
+      if (!isSupabaseConfigured() || !activeShift) return;
+      const today = getTodayDateStr();
+      const url = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?shift=eq.${encodeURIComponent(activeShift)}&sale_date=eq.${encodeURIComponent(today)}`;
+      const res = await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`Error al reiniciar turno en Supabase: HTTP ${res.status}`);
+      }
+    }
+
+    function openShiftModal() {
+      document.getElementById('shiftCodeInput').value = '';
+      document.getElementById('shiftError').innerText = '';
+      document.getElementById('shiftModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('shiftCodeInput').focus(), 50);
+    }
+
+    function unlockShift() {
+      const code = document.getElementById('shiftCodeInput').value.trim();
+      const matchedShift = SHIFT_CODES[code];
+      if (!matchedShift) {
+        document.getElementById('shiftError').innerText = 'Código inválido. Usa el código de Turno 1 o Turno 2.';
+        return;
+      }
+
+      activeShift = matchedShift;
+      document.getElementById('activeShiftBadge').innerText = activeShift;
+      document.getElementById('shiftModal').classList.add('hidden');
+      fetchSalesFromSupabase();
+    }
 
     function formatBs(amount) {
       return `Bs ${amount.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -305,21 +663,6 @@
       `).join('');
     }
 
-    function loadSavedSales() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) salesHistory = JSON.parse(raw);
-      } catch (e) {
-        salesHistory = [];
-      }
-    }
-
-    function saveSales() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(salesHistory));
-      } catch (e) {}
-    }
-
     async function fetchBcvRate() {
       try {
         const res = await fetch('https://dolarapi.com/v1/venezuela/dolares/oficial');
@@ -336,7 +679,7 @@
 
     function addItem(name, price) {
       currentCart.push({
-        id: Date.now() + Math.random(),
+        id: Date.now() + Math.floor(Math.random() * 10000),
         name,
         price
       });
@@ -386,20 +729,14 @@
       resetPaymentInputs();
 
       if (method === 'Pago Móvil') {
-        const refBox = document.getElementById('refBox');
-        const refInput = document.getElementById('pagoMovilRef');
-        refBox.classList.add('visible');
-        refInput.focus();
+        document.getElementById('refBox').classList.add('visible');
+        document.getElementById('pagoMovilRef').focus();
       } else if (method === 'Bolívares') {
-        const bsBox = document.getElementById('bolivaresBox');
-        const bsInput = document.getElementById('bolivaresAmount');
-        bsBox.classList.add('visible');
-        bsInput.focus();
+        document.getElementById('bolivaresBox').classList.add('visible');
+        document.getElementById('bolivaresAmount').focus();
       } else if (method === 'Divisa') {
-        const usdBox = document.getElementById('divisaBox');
-        const usdInput = document.getElementById('divisaAmount');
-        usdBox.classList.add('visible');
-        usdInput.focus();
+        document.getElementById('divisaBox').classList.add('visible');
+        document.getElementById('divisaAmount').focus();
       }
 
       validateForm();
@@ -444,11 +781,11 @@
           bsHint.className = 'payment-hint error';
           bsHint.innerText = `El monto es menor al precio de la compra (mínimo ${formatBs(totalVes)}).`;
         } else {
-          const changeBs = Math.max(0, paidBs - totalVes);
+          const surplusBs = Math.max(0, paidBs - totalVes);
           bsHint.className = 'payment-hint ok';
-          bsHint.innerText = changeBs > 0.005
-            ? `Se registrará como recibido: ${formatBs(paidBs)} (Vuelto: ${formatBs(changeBs)})`
-            : `Se registrará como recibido: ${formatBs(paidBs)}`;
+          bsHint.innerText = surplusBs > 0.005
+            ? `Se registrará: ${formatBs(paidBs)} | Sobrante: ${formatBs(surplusBs)}`
+            : `Monto exacto cubierto: ${formatBs(paidBs)}`;
         }
       }
 
@@ -464,11 +801,11 @@
           usdHint.className = 'payment-hint error';
           usdHint.innerText = `El monto en divisa no puede ser menor a $${totalUsd.toFixed(2)}.`;
         } else {
-          const diffUsd = paidUsd - totalUsd;
+          const surplusUsd = Math.max(0, paidUsd - totalUsd);
           usdHint.className = 'payment-hint ok';
-          usdHint.innerText = diffUsd > 0.0001
-            ? `Se registrará como recibido: $${paidUsd} (Excedente/vuelto: $${diffUsd.toFixed(2)})`
-            : `Se registrará como recibido: $${paidUsd}`;
+          usdHint.innerText = surplusUsd > 0.0001
+            ? `Se registrará: $${paidUsd} | Sobrante: $${surplusUsd.toFixed(2)}`
+            : `Monto exacto cubierto: $${paidUsd}`;
         }
       }
     }
@@ -485,10 +822,11 @@
       validateForm();
       renderStats();
       renderSalesLog();
+      renderCloseout();
     }
 
     function isPaymentValid(totalUsd, totalVes) {
-      if (selectedPayment === null || totalUsd <= 0) return false;
+      if (!activeShift || selectedPayment === null || totalUsd <= 0) return false;
 
       if (selectedPayment === 'Pago Móvil') {
         return /^\d{4}$/.test(pagoMovilRef);
@@ -513,7 +851,7 @@
       document.getElementById('btnRegister').disabled = !isPaymentValid(totalUsd, totalVes);
     }
 
-    function registerSale() {
+    async function registerSale() {
       bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
       const orderTotalUsd = currentCart.reduce((sum, item) => sum + item.price, 0);
       const orderTotalVes = orderTotalUsd * bcvRate;
@@ -523,36 +861,50 @@
       const now = new Date();
       const timeStr = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
 
-      // Por defecto, se usa el total del pedido (útil para Punto y Pago Móvil)
       let recordedUsd = orderTotalUsd;
       let recordedVes = orderTotalVes;
+      let surplusUsd = 0;
+      let surplusVes = 0;
       let receivedNote = null;
 
       if (selectedPayment === 'Bolívares') {
         const paidBs = parseDecimalInput(bolivaresRaw);
         recordedVes = paidBs;
         recordedUsd = bcvRate > 0 ? paidBs / bcvRate : 0;
-        receivedNote = `Recibido: ${formatBs(paidBs)}`;
+        surplusVes = Math.max(0, paidBs - orderTotalVes);
+        surplusUsd = bcvRate > 0 ? surplusVes / bcvRate : 0;
+        receivedNote = `Compra: ${formatBs(orderTotalVes)}`;
       } else if (selectedPayment === 'Divisa') {
         const paidUsd = parseDecimalInput(divisaRaw);
         recordedUsd = paidUsd;
         recordedVes = paidUsd * bcvRate;
-        receivedNote = `Recibido: $${paidUsd}`;
+        surplusUsd = Math.max(0, paidUsd - orderTotalUsd);
+        surplusVes = surplusUsd * bcvRate;
+        receivedNote = `Compra: $${orderTotalUsd.toFixed(2)}`;
       }
 
       const sale = {
         id: Date.now(),
+        shift: activeShift,
         time: timeStr,
         items: currentCart.map(i => i.name),
         method: selectedPayment,
         ref: selectedPayment === 'Pago Móvil' ? pagoMovilRef : null,
         receivedNote,
+        orderUsd: orderTotalUsd,
+        orderVes: orderTotalVes,
         amountUsd: recordedUsd,
-        amountVes: recordedVes
+        amountVes: recordedVes,
+        surplusUsd,
+        surplusVes
       };
 
       salesHistory.unshift(sale);
-      saveSales();
+      saveLocalCache(activeShift, salesHistory);
+      allShiftsSales = [
+        sale,
+        ...allShiftsSales.filter(s => s.id !== sale.id)
+      ];
 
       currentCart = [];
       selectedPayment = null;
@@ -562,25 +914,37 @@
       renderCart();
       renderStats();
       renderSalesLog();
+      renderCloseout();
+
+      try {
+        await insertSaleToSupabase(sale);
+        document.getElementById('syncStatus').innerText = `Venta guardada en Supabase (${activeShift}).`;
+        await fetchAllShiftsSales();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('syncStatus').innerText = 'Guardada en caché local; reintenta sincronizar si falló la red.';
+      }
     }
 
     function getSaleAmounts(sale, rate) {
       if (sale.method === 'Bolívares') {
         const ves = typeof sale.amountVes === 'number' ? sale.amountVes : sale.amountUsd * rate;
         const usd = rate > 0 ? ves / rate : 0;
-        return { usd, ves };
+        const sVes = typeof sale.surplusVes === 'number' ? sale.surplusVes : 0;
+        const sUsd = rate > 0 ? sVes / rate : 0;
+        return { usd, ves, surplusUsd: sUsd, surplusVes: sVes };
       }
       if (sale.method === 'Divisa') {
         const usd = sale.amountUsd;
         const ves = usd * rate;
-        return { usd, ves };
+        const sUsd = typeof sale.surplusUsd === 'number' ? sale.surplusUsd : 0;
+        const sVes = sUsd * rate;
+        return { usd, ves, surplusUsd: sUsd, surplusVes: sVes };
       }
-      return { usd: sale.amountUsd, ves: sale.amountUsd * rate };
+      return { usd: sale.amountUsd, ves: sale.amountUsd * rate, surplusUsd: 0, surplusVes: 0 };
     }
 
-    function renderStats() {
-      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
-
+    function aggregateSales(list, rate) {
       const totalsByMethod = {
         'Punto': { usd: 0, ves: 0 },
         'Pago Móvil': { usd: 0, ves: 0 },
@@ -590,16 +954,33 @@
 
       let grandTotalUsd = 0;
       let grandTotalVes = 0;
+      let totalSurplusUsd = 0;
+      let totalSurplusVes = 0;
 
-      for (const sale of salesHistory) {
-        const { usd, ves } = getSaleAmounts(sale, bcvRate);
+      for (const sale of list) {
+        const { usd, ves, surplusUsd, surplusVes } = getSaleAmounts(sale, rate);
         if (totalsByMethod[sale.method] !== undefined) {
           totalsByMethod[sale.method].usd += usd;
           totalsByMethod[sale.method].ves += ves;
         }
         grandTotalUsd += usd;
         grandTotalVes += ves;
+        totalSurplusUsd += surplusUsd;
+        totalSurplusVes += surplusVes;
       }
+
+     return {
+        totalsByMethod,
+        grandTotalUsd,
+        grandTotalVes,
+        totalSurplusUsd,
+        totalSurplusVes
+      };
+    }
+
+    function renderStats() {
+      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
+      const agg = aggregateSales(salesHistory, bcvRate);
 
       const mapIds = {
         'Punto': 'statPunto',
@@ -608,12 +989,39 @@
         'Divisa': 'statDivisa'
       };
 
-      for (const [method, vals] of Object.entries(totalsByMethod)) {
+      for (const [method, vals] of Object.entries(agg.totalsByMethod)) {
         document.getElementById(mapIds[method]).innerText = `$${vals.usd.toFixed(2)} / ${formatBs(vals.ves)}`;
       }
 
-      document.getElementById('grandTotalUsd').innerText = `$${grandTotalUsd.toFixed(2)}`;
-      document.getElementById('grandTotalVes').innerText = formatBs(grandTotalVes);
+      document.getElementById('statSobrantes').innerText = `$${agg.totalSurplusUsd.toFixed(2)} / ${formatBs(agg.totalSurplusVes)}`;
+      document.getElementById('grandTotalUsd').innerText = `$${agg.grandTotalUsd.toFixed(2)}`;
+      document.getElementById('grandTotalVes').innerText = formatBs(agg.grandTotalVes);
+    }
+
+    function renderCloseout() {
+      bcvRate = parseFloat(document.getElementById('bcvRate').value) || 0;
+      const t1Count = allShiftsSales.filter(s => s.shift === 'Turno 1').length;
+      const t2Count = allShiftsSales.filter(s => s.shift === 'Turno 2').length;
+
+      document.getElementById('closeoutCountT1').innerText = `Turno 1: ${t1Count} ${t1Count === 1 ? 'venta' : 'ventas'}`;
+      document.getElementById('closeoutCountT2').innerText = `Turno 2: ${t2Count} ${t2Count === 1 ? 'venta' : 'ventas'}`;
+
+      const agg = aggregateSales(allShiftsSales, bcvRate);
+
+      const mapIds = {
+        'Punto': 'closeoutPunto',
+        'Pago Móvil': 'closeoutPagoMovil',
+        'Bolívares': 'closeoutBolivares',
+        'Divisa': 'closeoutDivisa'
+      };
+
+      for (const [method, vals] of Object.entries(agg.totalsByMethod)) {
+        document.getElementById(mapIds[method]).innerText = `$${vals.usd.toFixed(2)} / ${formatBs(vals.ves)}`;
+      }
+
+      document.getElementById('closeoutSobrantes').innerText = `$${agg.totalSurplusUsd.toFixed(2)} / ${formatBs(agg.totalSurplusVes)}`;
+      document.getElementById('closeoutGrandUsd').innerText = `$${agg.grandTotalUsd.toFixed(2)}`;
+      document.getElementById('closeoutGrandVes').innerText = formatBs(agg.grandTotalVes);
     }
 
     function summarizeItems(items) {
@@ -631,23 +1039,34 @@
       document.getElementById('salesCount').innerText = salesHistory.length;
 
       if (salesHistory.length === 0) {
-        logEl.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas hoy.</p>';
+        logEl.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px;">Aún no hay ventas registradas en este turno.</p>';
         return;
       }
 
       logEl.innerHTML = salesHistory.map((sale, idx) => {
-        const { usd, ves } = getSaleAmounts(sale, bcvRate);
+        const { usd, ves, surplusUsd, surplusVes } = getSaleAmounts(sale, bcvRate);
         const saleNum = salesHistory.length - idx;
+        const shiftTag = sale.shift ? `<span class="badge-shift">${sale.shift}</span>` : '';
         const refBadge = sale.ref ? `<span class="badge-ref">Ref: ${sale.ref}</span>` : '';
         const noteBadge = sale.receivedNote ? `<span class="badge-ref">${sale.receivedNote}</span>` : '';
+
+        let surplusBadge = '';
+        if (sale.method === 'Bolívares' && surplusVes > 0.005) {
+          surplusBadge = `<span class="badge-surplus">Sobrante: ${formatBs(surplusVes)}</span>`;
+        } else if (sale.method === 'Divisa' && surplusUsd > 0.0001) {
+          surplusBadge = `<span class="badge-surplus">Sobrante: $${surplusUsd.toFixed(2)}</span>`;
+        }
+
         return `
           <div class="sale-entry">
             <div class="sale-top">
               <div class="sale-badges">
                 <strong>Venta #${saleNum}</strong>
+                ${shiftTag}
                 <span class="badge">${sale.method}</span>
                 ${refBadge}
                 ${noteBadge}
+                ${surplusBadge}
               </div>
               <span class="sale-time">${sale.time}</span>
             </div>
@@ -661,21 +1080,30 @@
       }).join('');
     }
 
-    function resetDaySales() {
-      if (salesHistory.length === 0) return;
-      if (confirm('¿Seguro que deseas borrar todas las ventas registradas del día?')) {
+    async function resetDaySales() {
+      if (!activeShift || salesHistory.length === 0) return;
+      if (confirm(`¿Seguro que deseas borrar todas las ventas de hoy del ${activeShift}?`)) {
         salesHistory = [];
-        saveSales();
+        saveLocalCache(activeShift, salesHistory);
         renderStats();
         renderSalesLog();
+        try {
+          await deleteShiftSalesInSupabase();
+          document.getElementById('syncStatus').innerText = `Ventas del ${activeShift} eliminadas en Supabase.`;
+          await fetchAllShiftsSales();
+        } catch (err) {
+          console.error(err);
+          document.getElementById('syncStatus').innerText = 'No se pudo borrar en Supabase; revisa conexión o políticas.';
+        }
       }
     }
 
-    loadSavedSales();
     renderProducts();
     renderStats();
     renderSalesLog();
+    renderCloseout();
     fetchBcvRate();
+    openShiftModal();
   </script>
 </body>
 </html>
