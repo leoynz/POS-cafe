@@ -1,0 +1,25 @@
+{
+  "name": "Cafetería POS - Punto de Venta",
+  "short_name": "Cafetería POS",
+  "description": "Punto de venta y cuadre de caja para cafetería en USD y VES",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6f0",
+  "theme_color": "#4a2c2a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "fotoP.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "fotoG.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
