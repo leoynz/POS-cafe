@@ -611,4 +611,63 @@ export class GestorPOS {
   async resetCurrentShift() {
     if (!this.hasSalesInActiveShift()) return { cleared: false, synced: false };
 
-    const shift 
+    const shift = this.#activeShift;
+    this.#salesHistory = [];
+    this.#localStore.saveSales(shift, []);
+
+    let synced = false;
+    try {
+      await this.#repo.deleteShiftSales(shift);
+      await this.refreshAllShiftsCloseout();
+      synced = true;
+    } catch (err) {
+      console.error(err);
+    }
+
+    return { cleared: true, synced, shift };
+  }
+
+  getPdfReportData() {
+    const closeout = this.getCloseoutSummary();
+    const orderedSales = [...this.#allShiftsSales].reverse().map((sale, idx) => {
+      const { usdCents, vesCents, surplusUsdCents, surplusVesCents } = this.#getSaleCents(sale);
+      const counts = {};
+      for (const name of sale.items) {
+        counts[name] = (counts[name] || 0) + 1;
+      }
+      const itemsText = Object.entries(counts)
+        .map(([name, qty]) => (qty > 1 ? `${qty}x ${name}` : name))
+        .join(', ');
+
+      const extraParts = [
+        sale.ref ? `Ref:${sale.ref}` : null,
+        sale.receivedNote || null,
+        sale.method === 'Bolívares' && surplusVesCents > 0
+          ? `Sobr:${CalculadoraPOS.formatBsFromCents(surplusVesCents)}`
+          : null,
+        sale.method === 'Divisa' && surplusUsdCents > 0
+          ? `Sobr:${CalculadoraPOS.formatUsdFromCents(surplusUsdCents)}`
+          : null
+      ].filter(Boolean);
+
+      return {
+        index: idx + 1,
+        shift: sale.shift || '-',
+        time: sale.time || '',
+        method: sale.method,
+        usdFormatted: CalculadoraPOS.formatUsdFromCents(usdCents),
+        vesFormatted: CalculadoraPOS.formatBsFromCents(vesCents),
+        extraText: extraParts.join(' | '),
+        itemsText
+      };
+    });
+
+    return {
+      rateFormatted: CalculadoraPOS.formatBsFromCents(CalculadoraPOS.toCents(this.#bcvRate)),
+      t1Summary: closeout.t1Summary,
+      t2Summary: closeout.t2Summary,
+      combined: closeout.combined,
+      sales: orderedSales
+    };
+  }
+}
