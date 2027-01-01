@@ -504,7 +504,7 @@ class POSController {
         y += 20;
       }
 
-      checkPageBreak(135);
+checkPageBreak(135);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11.5);
       doc.text('CUADRE COMBINADO (TURNO 1 + TURNO 2)', marginX, y);
@@ -515,4 +515,57 @@ class POSController {
       for (const m of methods) {
         const v1Usd = CalculadoraPOS.formatUsdFromCents(report.t1Summary.rawCents.byMethod[m].usdCents);
         const v2Usd = CalculadoraPOS.formatUsdFromCents(report.t2Summary.rawCents.byMethod[m].usdCents);
-     
+        const vtUsd = CalculadoraPOS.formatUsdFromCents(report.combined.rawCents.byMethod[m].usdCents);
+        const vtVes = CalculadoraPOS.formatBsFromCents(report.combined.rawCents.byMethod[m].vesCents);
+        doc.text(`• ${m}: ${v1Usd} + ${v2Usd} = ${vtUsd}  |  ${vtVes}`, marginX + 10, y);
+        y += 14;
+      }
+
+      const s1Usd = CalculadoraPOS.formatUsdFromCents(report.t1Summary.rawCents.totalSurplusUsdCents);
+      const s2Usd = CalculadoraPOS.formatUsdFromCents(report.t2Summary.rawCents.totalSurplusUsdCents);
+      doc.text(`• Sobrantes sumados: ${s1Usd} + ${s2Usd} = ${report.combined.surplusFormatted}`, marginX + 10, y);
+      y += 15;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(
+        `TOTAL GENERAL CAJA: ${report.combined.grandTotalUsdFormatted}  /  ${report.combined.grandTotalVesFormatted}`,
+        marginX + 10,
+        y
+      );
+      y += 24;
+
+      checkPageBreak(30);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(`DETALLE DE VENTAS DEL DÍA (${report.sales.length})`, marginX, y);
+      y += 16;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.8);
+      for (const item of report.sales) {
+        const extraSuffix = item.extraText ? ` (${item.extraText})` : '';
+        const line1 = `#${item.index} [${item.shift}] ${item.time} - ${item.method}: ${item.usdFormatted} / ${item.vesFormatted}${extraSuffix}`;
+        const line2 = `   Productos: ${item.itemsText}`;
+
+        checkPageBreak(28);
+        doc.text(line1, marginX, y);
+        y += 12;
+        checkPageBreak(16);
+        doc.text(line2, marginX, y);
+        y += 15;
+      }
+
+      doc.save(`cuadre-caja-${dateStr}.pdf`);
+    } catch (err) {
+      console.error(err);
+      window.alert('No se pudo generar el PDF en este momento. Verifica tu conexión o intenta de nuevo.');
+    }
+  }
+}
+
+const localStore = new LocalStore();
+const repo = new SupabaseRepository();
+const gestor = new GestorPOS({ localStore, repo });
+const controller = new POSController(gestor);
+controller.init();
