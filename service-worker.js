@@ -1,10 +1,15 @@
-const CACHE_NAME = 'cafeteria-pos-v1';
+const CACHE_NAME = 'cafeteria-pos-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './styles.css',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './fotoP.png',
+  './fotoG.jpg',
+  './data/storage.js',
+  './data/supabaseClient.js',
+  './logic/posModels.js',
+  './dom/posController.js',
   'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
 ];
 
@@ -33,8 +38,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
-  // Nunca cachear peticiones a Supabase REST API
   if (url.hostname.includes('supabase.co')) {
     return;
   }
